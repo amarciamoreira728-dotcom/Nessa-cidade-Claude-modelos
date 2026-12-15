@@ -11,19 +11,19 @@ def mat(name,rgb,rough=0.6,metal=0.0):
     _mats[name]=m;return m
 def box(name,loc,dim,m,bev=0.02,seg=2):
     bpy.ops.mesh.primitive_cube_add(location=loc);o=bpy.context.object;o.name=name;o.dimensions=dim
-    bpy.ops.object.transform_apply(scale=True)
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
     if bev>0:
         md=o.modifiers.new('b','BEVEL');md.width=min(bev,min(dim)/2.2);md.segments=seg;bpy.ops.object.modifier_apply(modifier='b')
     o.data.materials.append(m);return o
 def cyl(name,loc,r,h,m,rot=(0,0,0),verts=24,bev=0.01):
     bpy.ops.mesh.primitive_cylinder_add(vertices=verts,radius=r,depth=h,location=loc,rotation=rot);o=bpy.context.object;o.name=name
-    bpy.ops.object.transform_apply(rotation=True)
+    bpy.ops.object.transform_apply(location=False,rotation=True,scale=False)
     if bev>0:
         md=o.modifiers.new('b','BEVEL');md.width=min(bev,r/2);md.segments=2;bpy.ops.object.modifier_apply(modifier='b')
     o.data.materials.append(m);return o
 def sph(name,loc,r,m,scale=(1,1,1)):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=r,location=loc,segments=24,ring_count=14);o=bpy.context.object;o.name=name;o.scale=scale
-    bpy.ops.object.transform_apply(scale=True);bpy.ops.object.shade_smooth();o.data.materials.append(m);return o
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);bpy.ops.object.shade_smooth();o.data.materials.append(m);return o
 def join(name):
     # junta por material: cada material vira uma malha separada (Roblox mantem 1 cor por MeshPart)
     groups={}
