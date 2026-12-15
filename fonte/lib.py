@@ -25,15 +25,23 @@ def sph(name,loc,r,m,scale=(1,1,1)):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=r,location=loc,segments=24,ring_count=14);o=bpy.context.object;o.name=name;o.scale=scale
     bpy.ops.object.transform_apply(scale=True);bpy.ops.object.shade_smooth();o.data.materials.append(m);return o
 def join(name):
-    objs=[o for o in bpy.context.scene.objects if o.type=='MESH']
-    bpy.ops.object.select_all(action='DESELECT')
-    for o in objs:o.select_set(True)
-    bpy.context.view_layer.objects.active=objs[0];bpy.ops.object.join();o=bpy.context.object;o.name=name
-    for p in o.data.polygons:p.use_smooth=False
-    return o
+    # junta por material: cada material vira uma malha separada (Roblox mantem 1 cor por MeshPart)
+    groups={}
+    for o in [o for o in bpy.context.scene.objects if o.type=='MESH']:
+        k=o.data.materials[0].name if o.data.materials else 'x'
+        groups.setdefault(k,[]).append(o)
+    res=[]
+    for k,objs in groups.items():
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in objs:o.select_set(True)
+        bpy.context.view_layer.objects.active=objs[0];bpy.ops.object.join();o=bpy.context.object
+        o.name=name+'_'+k
+        for p in o.data.polygons:p.use_smooth=False
+        res.append(o)
+    return res[0]
 def export(name,outdir='.'):
     # Blender Z-up -> Roblox Y-up; metros -> studs (1m ~ 3.571 studs); 1 unidade Blender = 1 stud aqui
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.export_scene.fbx(filepath=f'{outdir}/{name}.fbx',use_selection=True,apply_unit_scale=True,axis_forward='-Z',axis_up='Y',path_mode='COPY',embed_textures=False)
-    o=[o for o in bpy.context.scene.objects if o.type=='MESH'][0]
-    print(name,'tris',sum(len(p.vertices)-2 for p in o.data.polygons))
+    objs=[o for o in bpy.context.scene.objects if o.type=='MESH']
+    print(name,'partes',len(objs),'tris',sum(len(p.vertices)-2 for o in objs for p in o.data.polygons))
